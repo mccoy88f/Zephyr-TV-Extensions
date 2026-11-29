@@ -598,6 +598,13 @@ function heightOf(f) {
   return m ? parseInt(m[1], 10) : 0;
 }
 
+function codecRank(m) {
+  if (/avc1/i.test(m)) return 3;
+  if (/vp9|vp09/i.test(m)) return 2;
+  if (/av01/i.test(m)) return 1;
+  return m.indexOf("mp4") >= 0 ? 2 : 0;
+}
+
 function zephyrStreams(data, L) {
   const sd = (data && (data.streamingData || data.streaming_data)) || {};
   const ua = (data && data._playUa) || VISION_UA;
@@ -615,9 +622,10 @@ function zephyrStreams(data, L) {
     if (h < 240) continue;
     const cur = byH[h];
     if (!cur) { byH[h] = f; continue; }
-    const curMp4 = mimeOf(cur).indexOf("mp4") >= 0;
-    if (mp4 && !curMp4) { byH[h] = f; continue; }
-    if (mp4 === curMp4 && (f.bitrate || 0) > (cur.bitrate || 0)) byH[h] = f;
+    const r = codecRank(m);
+    const curR = codecRank(mimeOf(cur));
+    if (r > curR) { byH[h] = f; continue; }
+    if (r === curR && (f.bitrate || 0) > (cur.bitrate || 0)) byH[h] = f;
   }
   const heights = Object.keys(byH).map(Number).sort(function (a, b) { return b - a; });
   if (audio && heights.length) {
