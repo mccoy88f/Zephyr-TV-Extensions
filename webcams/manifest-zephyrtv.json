@@ -1,11 +1,11 @@
 {
   "zephyr": 1,
   "id": "io.github.mccoy88f.live-webcams",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "name": "Live Webcams",
   "description": "Live webcams from around the world (skylinewebcams.com): beaches, cities, mountains, ports and more, as TV channels.",
   "author": "mccoy88f",
-  "package": "https://github.com/mccoy88f/Zephyr-TV-Extensions/releases/download/webcams-v1.0.2/webcams-1.0.2.zip",
-  "sha256": "4daa5bbcfc7113b3ef78981c7cd2681454392fcf3aa676651ef442b273767f83",
+  "package": "https://github.com/mccoy88f/Zephyr-TV-Extensions/releases/download/webcams-v1.0.3/webcams-1.0.3.zip",
+  "sha256": "adb9587aa11ed4fbaac343df2ba4a3a3cbde569bdfc33e002ecaa27402e63cf8",
   "icon": "https://raw.githubusercontent.com/mccoy88f/Zephyr-TV-Extensions/main/webcams/icon.png"
 }
