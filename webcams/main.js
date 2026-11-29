@@ -75,20 +75,34 @@ const decode = (s) => s.replace(/&amp;/g, "&").replace(/&quot;/g, "\"").replace(
 function cams(html) {
   const seen = new Set();
   const out = [];
-  const card = /<a href="([^"]*webcam\/[^"]+\/[^"]+\/[^"]+)\.html"[^>]*>([\s\S]*?)<\/a>/g;
+  function push(rawUrl, title, picture, about) {
+    const path = rawUrl.replace(/^https?:\/\/[^/]+\//, "").replace(/^\//, "");
+    if (seen.has(path)) return;
+    seen.add(path);
+    const pic = picture ? (picture.startsWith("//") ? "https:" + picture : picture) : undefined;
+    const desc = about ? decode(about) : undefined;
+    out.push({ id: `sky:${path}`, type: "tv", name: decode(title), logo: pic, poster: pic,
+      description: desc || undefined });
+  }
+  const block = /<div class="cam">([\s\S]*?)(?=<div class="cam">|<\/section>|$)/g;
   let m;
-  while ((m = card.exec(html))) {
+  while ((m = block.exec(html))) {
+    const card = m[1];
+    const link = /<a[^>]+href="([^"]*webcam\/[^"]+\/[^"]+\/[^"]+)\.html"[^>]*>([\s\S]*?)<\/a>/.exec(card);
+    if (!link) continue;
+    const img = /(?:data-src|src)="([^"]+)"/.exec(card);
+    const about = /<div class="meta[^"]*">([\s\S]*?)<\/div>/.exec(card);
+    push(link[1], link[2], img && img[1], about && about[1]);
+  }
+  if (out.length) return out;
+  const legacy = /<a href="([^"]*webcam\/[^"]+\/[^"]+\/[^"]+)\.html"[^>]*>([\s\S]*?)<\/a>/g;
+  while ((m = legacy.exec(html))) {
     const body = m[2];
     const name = /class="tcam">([^<]*)</.exec(body);
     if (!name) continue;
-    const path = m[1].replace(/^https?:\/\/[^/]+\//, "").replace(/^\//, "");
-    if (seen.has(path)) continue;
-    seen.add(path);
     const img = /(?:data-src|src)="([^"]+)"/.exec(body);
     const about = /class="subt">([^<]*)</.exec(body);
-    const picture = img ? (img[1].startsWith("//") ? "https:" + img[1] : img[1]) : undefined;
-    out.push({ id: `sky:${path}`, type: "tv", name: decode(name[1]), logo: picture, poster: picture,
-      description: about ? decode(about[1]) : undefined });
+    push(m[1], name[1], img && img[1], about && about[1]);
   }
   return out;
 }
@@ -151,7 +165,7 @@ module.exports = {
     if (!a.id.startsWith("sky:")) return { streams: [] };
     const html = await page(`${a.id.slice(4)}.html`);
     // The site's player: its source, on the streams' host ("livee." is how the page writes "live.").
-    const source = /source:\s*'([^']+)'/.exec(html);
+    const source = /source:\s*['"]([^'"]+)['"]/.exec(html);
     if (source) {
       return { streams: [{ url: STREAMS + source[1].replace("livee.", "live."), name: "Live", title: "Live",
         behaviorHints: { proxyHeaders: { request: { "User-Agent": UA, "Referer": `${SITE}/` } } } }] };
